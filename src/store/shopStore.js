@@ -66,6 +66,7 @@ export const store = Vue.observable({
   products: MOCK_PRODUCTS.map(normalizeProduct),
   adminProducts: [],
   adminOrders: [],
+  adminUsers: [],
   cart: loadJson(STORAGE_KEYS.CART, []),
   currentUser: loadJson(STORAGE_KEYS.CURRENT_USER, null),
   orders: [],
@@ -373,4 +374,19 @@ export async function updateOrderStatus(orderId, status) {
     body: JSON.stringify({ status })
   })
   await fetchOrders()
+}
+
+export async function fetchAdminUsers() {
+  const data = await apiRequest('/api/admin/users')
+  store.adminUsers = Array.isArray(data) ? data : []
+  return store.adminUsers
+}
+
+export async function approveAdminUser(userId, isApproved) {
+  const data = await apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/approve`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isApproved: Boolean(isApproved), isApprove: Boolean(isApproved) })
+  })
+  await fetchAdminUsers()
+  return data.user
 }

@@ -8,15 +8,21 @@
 
       <div class="toolbar-inner">
         <!-- โลโก้ร้าน -->
-        <router-link to="/" exact class="brand" @click.native="closeMobileMenu">
+        <router-link :to="isAdminRoute ? '/admin' : '/'" exact class="brand" @click.native="closeMobileMenu">
           <span class="brand-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <svg v-if="isAdminRoute" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
               <path d="M12 13.5c-2.5 0-4.5 1.8-4.5 4 0 1.4 1.1 2.5 2.5 2.5.8 0 1.5-.3 2-.8.5.5 1.2.8 2 .8 1.4 0 2.5-1.1 2.5-2.5 0-2.2-2-4-4.5-4zm-5.5-2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm3.2-3.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4.6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm3.2 3.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
             </svg>
           </span>
           <span class="brand-text">
             <span class="brand-title">Paws &amp; Table</span>
-            <span class="brand-sub">Holistic Pet Nutrition</span>
+            <span class="brand-sub" :class="{ 'is-admin-sub': isAdminRoute }">
+              {{ isAdminRoute ? 'Admin Workspace' : 'Holistic Pet Nutrition' }}
+            </span>
           </span>
         </router-link>
 
@@ -35,7 +41,7 @@
         <!-- เมนูนำทาง + จัดการผู้ใช้ -->
         <div class="toolbar-collapse" :class="{ 'is-open': isMobileMenuOpen }">
           <nav class="nav-links" aria-label="เมนูหลัก">
-            <div class="search-wrap">
+            <div v-if="!isAdminRoute" class="search-wrap">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="search-icon" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
                 <path d="m21 21-4.3-4.3" />
@@ -63,7 +69,12 @@
 
           <div class="user-actions">
             <template v-if="currentUser">
-              <span class="user-greeting">สวัสดี, {{ displayName }}</span>
+              <span v-if="isAdmin" class="admin-status-pill">
+                <span class="admin-status-dot"></span>
+                <span>แอดมิน: {{ displayName }}</span>
+              </span>
+              <span v-else class="user-greeting">สวัสดี, {{ displayName }}</span>
+
               <button
                 type="button"
                 class="btn btn-secondary btn-sm"
@@ -99,7 +110,15 @@
             </button>
 
             <router-link
-              v-if="isAdmin"
+              v-if="isAdmin && isAdminRoute"
+              to="/"
+              class="btn btn-primary btn-sm"
+              @click.native="closeMobileMenu"
+            >
+              ดูหน้าร้าน
+            </router-link>
+            <router-link
+              v-else-if="isAdmin"
               to="/admin"
               class="btn btn-primary btn-sm"
               @click.native="closeMobileMenu"
@@ -621,5 +640,29 @@ export default {
 .btn-modal-confirm:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.is-admin-sub {
+  color: #c86d51 !important;
+  font-weight: 600;
+}
+
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: #eaf1ed;
+  color: #2b4d3f;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.admin-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #3d6b58;
 }
 </style>

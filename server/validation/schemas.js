@@ -81,6 +81,15 @@ const orderStatusBodySchema = z.object({
   shippingCarrier: z.string().trim().optional()
 })
 
+const userApprovalBodySchema = z
+  .object({
+    isApproved: z.boolean().optional(),
+    isApprove: z.boolean().optional()
+  })
+  .refine(data => typeof data.isApproved === 'boolean' || typeof data.isApprove === 'boolean', {
+    message: 'กรุณาระบุสถานะการอนุมัติ (isApproved)'
+  })
+
 function validate(schema) {
   return (req, res, next) => {
     const result = schema.safeParse(req.body)
@@ -105,5 +114,6 @@ module.exports = {
   registerBodySchema,
   createOrderBodySchema,
   orderStatusBodySchema,
+  userApprovalBodySchema,
   validate
 }

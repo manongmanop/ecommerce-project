@@ -18,6 +18,7 @@ const {
   registerBodySchema,
   createOrderBodySchema,
   orderStatusBodySchema,
+  userApprovalBodySchema,
   validate
 } = require('./validation/schemas')
 
@@ -590,6 +591,33 @@ const handleUpdateOrderStatus = asyncHandler(async (req, res) => {
 
 app.patch('/api/orders/:id/status', validate(orderStatusBodySchema), handleUpdateOrderStatus)
 app.patch('/api/admin/orders/:id/status', validate(orderStatusBodySchema), handleUpdateOrderStatus)
+
+// Admin Users (from users collection)
+app.get(
+  '/api/admin/users',
+  asyncHandler(async (req, res) => {
+    const users = await User.find().sort({ createdAt: -1 })
+    res.json(users.map(u => u.toJSON()))
+  })
+)
+
+const handleUserApprove = asyncHandler(async (req, res) => {
+  const nextApproved =
+    typeof req.validatedBody.isApproved === 'boolean'
+      ? req.validatedBody.isApproved
+      : req.validatedBody.isApprove
+
+  const user = await User.findByIdAndUpdate(
+    req.params.id,
+    { isApproved: nextApproved },
+    { new: true, runValidators: true }
+  )
+  if (!user) return res.status(404).json({ ok: false, message: 'User not found' })
+  res.json({ ok: true, user: user.toJSON() })
+})
+
+app.patch('/api/admin/users/:id/approve', validate(userApprovalBodySchema), handleUserApprove)
+app.patch('/api/admin/users/:id/isApprove', validate(userApprovalBodySchema), handleUserApprove)
 
 // Serve built Vue app if dist exists
 const distPath = path.join(__dirname, '..', 'dist')
