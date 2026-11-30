@@ -10,6 +10,11 @@ const orderSchema = new mongoose.Schema(
     quantity: { type: Number, required: true, min: 1 },
     totalPrice: { type: Number, required: true, min: 0 },
     status: { type: String, default: 'pending' },
+    paymentStatus: { type: String, default: 'unpaid', enum: ['unpaid', 'verified'] },
+    paidAt: { type: Date },
+    trackingNumber: { type: String, default: '', trim: true },
+    shippingCarrier: { type: String, default: '', trim: true },
+    cancelledAt: { type: Date },
     shippingName: { type: String, trim: true },
     shippingAddress: { type: String, trim: true },
     shippingPhone: { type: String, trim: true }

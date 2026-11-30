@@ -44,7 +44,7 @@ const routes = [
     path: '/orders',
     name: 'orders',
     component: OrdersView,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, disallowAdmin: true }
   },
   {
     path: '/login',
@@ -78,6 +78,12 @@ router.beforeEach((to, from, next) => {
   if (to.matched.some(record => record.meta.requiresAdmin)) {
     if (!store.currentUser || store.currentUser.role !== 'admin') {
       next({ name: 'shop' })
+      return
+    }
+  }
+  if (to.matched.some(record => record.meta.disallowAdmin)) {
+    if (store.currentUser && store.currentUser.role === 'admin') {
+      next({ name: 'admin' })
       return
     }
   }

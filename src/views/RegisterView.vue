@@ -18,7 +18,7 @@
           type="text"
           autocomplete="name"
           required
-          placeholder="เช่น มานพ รักสัตว์"
+          placeholder="เช่น มีแมวต้องมีโอ"
           class="auth-input"
         />
       </div>

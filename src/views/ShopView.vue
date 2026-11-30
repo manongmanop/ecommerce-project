@@ -51,7 +51,7 @@
 
       <!-- Right Hero Image -->
       <div class="hero-visual-card">
-        <img src="/img/paws-club-hero.svg" alt="Paws & Table Holistic Pet Nutrition" class="hero-img">
+        <img src="/img/hero-hightlight.png" alt="Paws & Table Holistic Pet Nutrition" class="hero-img">
         <div class="hero-floating-pill">
           <span class="dot"></span>
           <span>Paws Club • โภชนาการที่สัตวแพทย์แนะนำ</span>
@@ -136,25 +136,6 @@
               @click="selectedPetType = pet.value"
             >
               {{ pet.label }}
-            </button>
-          </div>
-
-          <div class="search-wrap">
-            <input
-              v-model.trim="searchQuery"
-              type="text"
-              class="input-control search-input"
-              placeholder="ค้นหาชื่อสินค้า สูตรอาหาร หรือวัตถุดิบแบบเรียลไทม์..."
-              aria-label="ค้นหาชื่อสินค้า"
-            >
-            <button
-              v-if="searchQuery"
-              type="button"
-              class="clear-btn"
-              aria-label="ล้างคำค้นหา"
-              @click="searchQuery = ''"
-            >
-              &times;
             </button>
           </div>
         </div>
@@ -552,7 +533,6 @@ export default {
   name: 'ShopView',
   data() {
     return {
-      searchQuery: '',
       selectedPetType: 'All',
       selectedAgeStage: 'All',
       selectedFormula: 'All',
@@ -589,8 +569,18 @@ export default {
     }
   },
   computed: {
+    searchQuery: {
+      get() {
+        return store.searchQuery
+      },
+      set(val) {
+        store.searchQuery = val
+      }
+    },
     safeProducts() {
-      return store && Array.isArray(store.products) ? store.products : []
+      return store && Array.isArray(store.products)
+        ? store.products.filter(p => p && p.isActive !== false)
+        : []
     },
     hasActiveFilters() {
       return (
@@ -774,6 +764,7 @@ export default {
       return this.isCardSub(product.id) ? Math.round(base * 0.9) : base
     },
     getAudienceBadge(product) {
+      if (product && product.ageLabel) return product.ageLabel
       const age = product.ageStage || 'ทุกช่วงวัย'
       const pet =
         product.petType === 'dog'
