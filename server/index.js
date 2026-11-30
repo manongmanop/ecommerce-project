@@ -278,35 +278,80 @@ app.post(
     try {
       const { userId, shippingName, shippingAddress, shippingPhone, items } = req.validatedBody
 
+      const rollbackStock = async () => {
+        for (const prev of decremented) {
+          if (prev.packLabel) {
+            await Product.findOneAndUpdate(
+              { _id: prev.product._id, 'packs.label': prev.packLabel },
+              { $inc: { 'packs.$.stock': prev.qty } }
+            ).catch(() => {})
+          } else {
+            await Product.findByIdAndUpdate(prev.product._id, { $inc: { stock: prev.qty } }).catch(() => {})
+          }
+        }
+      }
+
       for (const item of items) {
         const qty = item.quantity
-        // Atomic check-and-decrement prevents negative stock under concurrent requests
-        const product = await Product.findOneAndUpdate(
-          { _id: item.productId, stock: { $gte: qty } },
-          { $inc: { stock: -qty } },
-          { new: true }
-        )
-        if (!product) {
-          for (const prev of decremented) {
-            await Product.findByIdAndUpdate(prev.product._id, { $inc: { stock: prev.qty } })
+        const packLabel = item.packLabel || ''
+        let product = null
+        let usedPackLabel = ''
+
+        if (packLabel) {
+          // Atomic check-and-decrement on specific pack size
+          product = await Product.findOneAndUpdate(
+            {
+              _id: item.productId,
+              packs: { $elemMatch: { label: packLabel, stock: { $gte: qty } } }
+            },
+            { $inc: { 'packs.$.stock': -qty } },
+            { new: true }
+          )
+          if (product) {
+            usedPackLabel = packLabel
           }
+        }
+
+        if (!product && !packLabel) {
+          product = await Product.findOneAndUpdate(
+            { _id: item.productId, stock: { $gte: qty } },
+            { $inc: { stock: -qty } },
+            { new: true }
+          )
+        } else if (!product && packLabel) {
+          // Fallback for legacy products without packs array
+          product = await Product.findOneAndUpdate(
+            { _id: item.productId, packs: { $size: 0 }, stock: { $gte: qty } },
+            { $inc: { stock: -qty } },
+            { new: true }
+          )
+        }
+
+        if (!product) {
+          await rollbackStock()
           return res.status(400).json({
             ok: false,
-            message: `สินค้า "${item.name || 'สินค้า'}" มีจำนวนไม่เพียงพอ`
+            message: `สินค้า "${item.name || 'สินค้า'}"${packLabel ? ` (${packLabel})` : ''} มีจำนวนไม่เพียงพอ`
           })
         }
-        decremented.push({ product, qty })
+        decremented.push({ product, qty, packLabel: usedPackLabel, isSub: Boolean(item.isSub) })
       }
 
       const createdOrders = []
-      for (const { product, qty } of decremented) {
-        // Server always computes price & totalPrice from DB product document
+      for (const { product, qty, packLabel, isSub } of decremented) {
+        // Server always computes price & totalPrice from DB product/pack
+        const matchedPack = packLabel ? product.packs.find(p => p.label === packLabel) : null
+        const basePrice = matchedPack ? matchedPack.price : product.price
+        const unitPrice = isSub ? Math.round(basePrice * 0.9) : basePrice
+
         const order = await Order.create({
           userId,
           productId: product._id,
-          price: product.price,
+          packLabel,
+          isSub,
+          price: unitPrice,
           quantity: qty,
-          totalPrice: product.price * qty,
+          totalPrice: unitPrice * qty,
           status: 'pending',
           shippingName,
           shippingAddress,
@@ -318,7 +363,14 @@ app.post(
       res.status(201).json({ ok: true, order: createdOrders[0], orders: createdOrders })
     } catch (err) {
       for (const prev of decremented) {
-        await Product.findByIdAndUpdate(prev.product._id, { $inc: { stock: prev.qty } }).catch(() => {})
+        if (prev.packLabel) {
+          await Product.findOneAndUpdate(
+            { _id: prev.product._id, 'packs.label': prev.packLabel },
+            { $inc: { 'packs.$.stock': prev.qty } }
+          ).catch(() => {})
+        } else {
+          await Product.findByIdAndUpdate(prev.product._id, { $inc: { stock: prev.qty } }).catch(() => {})
+        }
       }
       throw err
     }

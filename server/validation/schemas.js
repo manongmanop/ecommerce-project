@@ -2,6 +2,12 @@ const { z } = require('zod')
 
 const objectIdRegex = /^[a-fA-F0-9]{24}$/
 
+const packItemSchema = z.object({
+  label: z.string().trim().min(1, 'กรุณาระบุขนาดบรรจุภัณฑ์'),
+  price: z.coerce.number().min(0, 'ราคาต้องไม่ติดลบ'),
+  stock: z.coerce.number().int('สต็อกต้องเป็นจำนวนเต็ม').min(0, 'สต็อกต้องไม่ติดลบ')
+})
+
 const productBodySchema = z.object({
   name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า'),
   category: z.string().trim().optional().default('ทั่วไป'),
@@ -10,6 +16,15 @@ const productBodySchema = z.object({
   formula: z.string().trim().optional().default(''),
   price: z.coerce.number().min(0, 'ราคาต้องไม่ติดลบ'),
   stock: z.coerce.number().int('สต็อกต้องเป็นจำนวนเต็ม').min(0, 'สต็อกต้องไม่ติดลบ'),
+  packs: z.array(packItemSchema).optional().default([]),
+  nutrition: z
+    .object({
+      protein: z.string().optional(),
+      fat: z.string().optional(),
+      fiber: z.string().optional(),
+      moisture: z.string().optional()
+    })
+    .optional(),
   image: z.string().trim().optional().default('/img/arc-reactor.svg'),
   description: z.string().trim().optional().default('')
 })
@@ -37,6 +52,8 @@ const createOrderBodySchema = z.object({
       z.object({
         productId: z.string().regex(objectIdRegex, 'รหัสสินค้าไม่ถูกต้อง'),
         name: z.string().optional(),
+        packLabel: z.string().trim().optional().default(''),
+        isSub: z.boolean().optional().default(false),
         quantity: z.coerce.number().int().min(1, 'จำนวนสินค้าต้องมากกว่า 0')
       })
     )

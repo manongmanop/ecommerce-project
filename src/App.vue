@@ -7,17 +7,20 @@
     <footer class="app-footer">
       <p>Paws &amp; Table &copy; {{ new Date().getFullYear() }} — Holistic Pet Nutrition</p>
     </footer>
+    <CartDrawer />
   </div>
 </template>
 
 <script>
 import ToolbarShop from './views/ToolbarShop.vue'
+import CartDrawer from './components/CartDrawer.vue'
 import { initStore } from './store/shopStore'
 
 export default {
   name: 'App',
   components: {
-    ToolbarShop
+    ToolbarShop,
+    CartDrawer
   },
   created() {
     initStore()

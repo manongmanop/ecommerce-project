@@ -12,24 +12,28 @@
 
     <div v-else class="cart-layout">
       <div class="card cart-items">
-        <div v-for="item in cart" :key="item.productId" class="cart-row">
+        <div v-for="item in cart" :key="item.cartKey || item.productId" class="cart-row">
           <img :src="item.image" :alt="item.name" class="thumb" @error="onImageError">
           <div class="item-info">
             <router-link :to="{ name: 'product-detail', params: { id: item.productId } }" class="item-name">
               {{ item.name }}
             </router-link>
+            <div class="item-tags" v-if="item.packLabel || item.isSub">
+              <span v-if="item.packLabel" class="item-tag">{{ item.packLabel }}</span>
+              <span v-if="item.isSub" class="item-tag item-tag--sub">รายเดือน -10%</span>
+            </div>
             <div class="item-price">{{ formatCurrency(item.price) }}</div>
           </div>
 
           <div class="item-qty">
-            <button class="btn btn-secondary btn-sm" @click="changeQty(item.productId, item.quantity - 1)">-</button>
+            <button class="btn btn-secondary btn-sm" @click="changeQty(item.cartKey || item.productId, item.quantity - 1)">-</button>
             <span class="qty-val">{{ item.quantity }}</span>
-            <button class="btn btn-secondary btn-sm" @click="changeQty(item.productId, item.quantity + 1)">+</button>
+            <button class="btn btn-secondary btn-sm" @click="changeQty(item.cartKey || item.productId, item.quantity + 1)">+</button>
           </div>
 
           <div class="item-subtotal">{{ formatCurrency(item.price * item.quantity) }}</div>
 
-          <button class="btn btn-danger btn-sm" @click="removeItem(item.productId)">ลบ</button>
+          <button class="btn btn-danger btn-sm" @click="removeItem(item.cartKey || item.productId)">ลบ</button>
         </div>
       </div>
 
@@ -211,6 +215,27 @@ export default {
   color: #5E6863;
   font-size: 0.9rem;
   margin-top: 2px;
+}
+
+.item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.item-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #EAF1ED;
+  color: #2B4D3F;
+}
+
+.item-tag--sub {
+  background: #FDF2EE;
+  color: #C86D51;
 }
 
 .item-qty {

@@ -35,10 +35,6 @@
       <div class="toolbar-collapse" :class="{ 'is-open': isMobileMenuOpen }">
         <nav class="nav-links" aria-label="เมนูหลัก">
           <router-link to="/" exact @click.native="closeMobileMenu">ร้านค้า</router-link>
-          <router-link to="/cart" @click.native="closeMobileMenu">
-            <span>ตะกร้า</span>
-            <span v-if="cartCount > 0" class="badge">{{ cartCount }}</span>
-          </router-link>
           <router-link v-if="currentUser" to="/orders" @click.native="closeMobileMenu">คำสั่งซื้อ</router-link>
           <router-link v-if="isAdmin" to="/admin" @click.native="closeMobileMenu">จัดการระบบ</router-link>
           <router-link to="/about" @click.native="closeMobileMenu">เกี่ยวกับ</router-link>
@@ -64,6 +60,16 @@
               สมัครสมาชิก
             </router-link>
           </template>
+
+          <button type="button" class="toolbar-cart-btn" @click="handleOpenCart" aria-label="เปิดตะกร้าสินค้า">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span>ตะกร้า</span>
+            <span class="badge">{{ cartCount }}</span>
+          </button>
         </div>
       </div>
     </div>
@@ -71,7 +77,7 @@
 </template>
 
 <script>
-import { store, getCartCount, logoutUser } from '../store/shopStore'
+import { store, getCartCount, logoutUser, openCartDrawer } from '../store/shopStore'
 
 export default {
   name: 'ToolbarShop',
@@ -99,6 +105,10 @@ export default {
   methods: {
     closeMobileMenu() {
       this.isMobileMenuOpen = false
+    },
+    handleOpenCart() {
+      this.closeMobileMenu()
+      openCartDrawer()
     },
     async handleLogout() {
       if (this.isLoggingOut) return
@@ -216,7 +226,8 @@ export default {
   flex-wrap: wrap;
 }
 
-.nav-links a {
+.nav-links a,
+.nav-cart-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -224,12 +235,17 @@ export default {
   text-decoration: none;
   font-size: 0.92rem;
   font-weight: 500;
+  font-family: inherit;
   padding: 7px 14px;
   border-radius: 999px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-cart-btn:hover {
   color: #2b4d3f;
   background-color: #f2ede4;
 }
@@ -252,6 +268,27 @@ export default {
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
+}
+
+.toolbar-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  background-color: #3D6B58;
+  color: #FFFFFF;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(61, 107, 88, 0.2);
+  transition: background-color 0.15s ease;
+}
+
+.toolbar-cart-btn:hover {
+  background-color: #2B4D3F;
 }
 
 .user-actions {
@@ -299,7 +336,28 @@ export default {
     margin: 0;
   }
 
-  .user-actions {
+  .toolbar-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: none;
+  background-color: #3D6B58;
+  color: #FFFFFF;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(61, 107, 88, 0.2);
+  transition: background-color 0.15s ease;
+}
+
+.toolbar-cart-btn:hover {
+  background-color: #2B4D3F;
+}
+
+.user-actions {
     justify-content: flex-start;
   }
 }
