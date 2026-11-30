@@ -2,19 +2,52 @@ require('dotenv').config()
 const path = require('path')
 const express = require('express')
 const cors = require('cors')
+const helmet = require('helmet')
+const rateLimit = require('express-rate-limit')
 const mongoose = require('mongoose')
 
 const Product = require('./models/Product')
 const User = require('./models/User')
 const Order = require('./models/Order')
 const { hashPassword, verifyPassword } = require('./utils/password')
+const {
+  productBodySchema,
+  loginBodySchema,
+  registerBodySchema,
+  createOrderBodySchema,
+  orderStatusBodySchema,
+  validate
+} = require('./validation/schemas')
 
 const app = express()
 const PORT = process.env.PORT || 3000
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/workshop01'
+const CLIENT_URL = process.env.CLIENT_URL || (process.env.NODE_ENV === 'production' ? false : 'http://localhost:8080')
 
-app.use(cors())
-app.use(express.json())
+app.use(helmet())
+app.use(cors({ origin: CLIENT_URL }))
+app.use(express.json({ limit: '100kb' }))
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'ส่งคำขอบ่อยเกินไป กรุณาลองใหม่ภายหลัง' }
+})
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่' }
+})
+
+app.use('/api', apiLimiter)
+app.use('/api/auth', authLimiter)
+
+const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
 
 const DEFAULT_PRODUCTS = [
   {
@@ -126,78 +159,62 @@ app.get('/api/health', (req, res) => {
 })
 
 // Products
-app.get('/api/products', async (req, res) => {
-  try {
+app.get(
+  '/api/products',
+  asyncHandler(async (req, res) => {
     const products = await Product.find().sort({ createdAt: 1 })
     res.json(products)
-  } catch (err) {
-    res.status(500).json({ message: err.message })
-  }
-})
+  })
+)
 
-app.get('/api/products/:id', async (req, res) => {
-  try {
+app.get(
+  '/api/products/:id',
+  asyncHandler(async (req, res) => {
     const product = await Product.findById(req.params.id)
-    if (!product) return res.status(404).json({ message: 'Product not found' })
+    if (!product) return res.status(404).json({ ok: false, message: 'Product not found' })
     res.json(product)
-  } catch (err) {
-    res.status(400).json({ message: 'Invalid product ID' })
-  }
-})
+  })
+)
 
-app.post('/api/products', async (req, res) => {
-  try {
-    const product = await Product.create({
-      name: req.body.name,
-      category: req.body.category || 'ทั่วไป',
-      price: Number(req.body.price),
-      stock: Number(req.body.stock),
-      image: req.body.image || '/img/arc-reactor.svg',
-      description: req.body.description || ''
-    })
+app.post(
+  '/api/products',
+  validate(productBodySchema),
+  asyncHandler(async (req, res) => {
+    const product = await Product.create(req.validatedBody)
     res.status(201).json(product)
-  } catch (err) {
-    res.status(400).json({ message: err.message })
-  }
-})
+  })
+)
 
-app.put('/api/products/:id', async (req, res) => {
-  try {
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      {
-        name: req.body.name,
-        category: req.body.category || 'ทั่วไป',
-        price: Number(req.body.price),
-        stock: Number(req.body.stock),
-        image: req.body.image,
-        description: req.body.description
-      },
-      { new: true, runValidators: true }
-    )
-    if (!product) return res.status(404).json({ message: 'Product not found' })
+app.put(
+  '/api/products/:id',
+  validate(productBodySchema),
+  asyncHandler(async (req, res) => {
+    const product = await Product.findByIdAndUpdate(req.params.id, req.validatedBody, {
+      new: true,
+      runValidators: true
+    })
+    if (!product) return res.status(404).json({ ok: false, message: 'Product not found' })
     res.json(product)
-  } catch (err) {
-    res.status(400).json({ message: err.message })
-  }
-})
+  })
+)
 
-app.delete('/api/products/:id', async (req, res) => {
-  try {
+app.delete(
+  '/api/products/:id',
+  asyncHandler(async (req, res) => {
     const deleted = await Product.findByIdAndDelete(req.params.id)
-    if (!deleted) return res.status(404).json({ message: 'Product not found' })
+    if (!deleted) return res.status(404).json({ ok: false, message: 'Product not found' })
     res.json({ ok: true })
-  } catch (err) {
-    res.status(400).json({ message: err.message })
-  }
-})
+  })
+)
 
 // Auth
-app.post('/api/auth/login', async (req, res) => {
-  try {
-    const { username, password } = req.body
+app.post(
+  '/api/auth/login',
+  validate(loginBodySchema),
+  asyncHandler(async (req, res) => {
+    const { username, password } = req.validatedBody
     const user = await User.findOne({
-      username: new RegExp(`^${String(username || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
+      username: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
     })
 
     const isValid =
@@ -212,109 +229,133 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(403).json({ ok: false, message: 'บัญชีนี้ยังไม่ได้รับการอนุมัติ' })
     }
     res.json({ ok: true, user: user.toJSON() })
-  } catch (err) {
-    res.status(500).json({ ok: false, message: err.message })
-  }
-})
+  })
+)
 
-app.post('/api/auth/register', async (req, res) => {
-  try {
-    const cleanUsername = String(req.body.username || '').trim()
+app.post(
+  '/api/auth/register',
+  validate(registerBodySchema),
+  asyncHandler(async (req, res) => {
+    const { username, password, name, email } = req.validatedBody
     const existing = await User.findOne({
-      username: new RegExp(`^${cleanUsername.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
+      username: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
     })
     if (existing) {
       return res.status(409).json({ ok: false, message: 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว' })
     }
 
     const user = await User.create({
-      username: cleanUsername,
-      passwordHash: hashPassword(req.body.password),
-      name: String(req.body.name || cleanUsername).trim(),
-      email: String(req.body.email || '').trim(),
+      username,
+      passwordHash: hashPassword(password),
+      name: name || username,
+      email,
       role: 'customer',
       isApproved: true
     })
     res.status(201).json({ ok: true, user: user.toJSON() })
-  } catch (err) {
-    res.status(400).json({ ok: false, message: err.message })
-  }
-})
+  })
+)
 
 // Orders
-app.get('/api/orders', async (req, res) => {
-  try {
+app.get(
+  '/api/orders',
+  asyncHandler(async (req, res) => {
     const filter = req.query.userId ? { userId: req.query.userId } : {}
     const orders = await Order.find(filter)
       .populate('productId', 'name image')
       .populate('userId', 'username name')
       .sort({ createdAt: -1 })
     res.json(orders.map(formatOrderForClient))
-  } catch (err) {
-    res.status(500).json({ message: err.message })
-  }
-})
+  })
+)
 
-app.post('/api/orders', async (req, res) => {
-  try {
-    const { userId, shippingName, shippingAddress, shippingPhone, items } = req.body
-    if (!userId || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ ok: false, message: 'ข้อมูลคำสั่งซื้อไม่ครบถ้วน' })
-    }
+app.post(
+  '/api/orders',
+  validate(createOrderBodySchema),
+  asyncHandler(async (req, res) => {
+    const decremented = []
+    try {
+      const { userId, shippingName, shippingAddress, shippingPhone, items } = req.validatedBody
 
-    const verifiedItems = []
-    for (const item of items) {
-      const product = await Product.findById(item.productId)
-      const qty = Math.max(1, Number(item.quantity) || 1)
-      if (!product || product.stock < qty) {
-        return res.status(400).json({
-          ok: false,
-          message: `สินค้า "${item.name || 'สินค้า'}" มีจำนวนไม่เพียงพอ`
-        })
+      for (const item of items) {
+        const qty = item.quantity
+        // Atomic check-and-decrement prevents negative stock under concurrent requests
+        const product = await Product.findOneAndUpdate(
+          { _id: item.productId, stock: { $gte: qty } },
+          { $inc: { stock: -qty } },
+          { new: true }
+        )
+        if (!product) {
+          for (const prev of decremented) {
+            await Product.findByIdAndUpdate(prev.product._id, { $inc: { stock: prev.qty } })
+          }
+          return res.status(400).json({
+            ok: false,
+            message: `สินค้า "${item.name || 'สินค้า'}" มีจำนวนไม่เพียงพอ`
+          })
+        }
+        decremented.push({ product, qty })
       }
-      verifiedItems.push({ product, qty })
+
+      const createdOrders = []
+      for (const { product, qty } of decremented) {
+        // Server always computes price & totalPrice from DB product document
+        const order = await Order.create({
+          userId,
+          productId: product._id,
+          price: product.price,
+          quantity: qty,
+          totalPrice: product.price * qty,
+          status: 'pending',
+          shippingName,
+          shippingAddress,
+          shippingPhone
+        })
+        createdOrders.push(order.toJSON())
+      }
+
+      res.status(201).json({ ok: true, order: createdOrders[0], orders: createdOrders })
+    } catch (err) {
+      for (const prev of decremented) {
+        await Product.findByIdAndUpdate(prev.product._id, { $inc: { stock: prev.qty } }).catch(() => {})
+      }
+      throw err
     }
+  })
+)
 
-    const createdOrders = []
-    for (const { product, qty } of verifiedItems) {
-      await Product.findByIdAndUpdate(product._id, { $inc: { stock: -qty } })
-      const order = await Order.create({
-        userId,
-        productId: product._id,
-        price: product.price,
-        quantity: qty,
-        totalPrice: product.price * qty,
-        status: 'pending',
-        shippingName,
-        shippingAddress,
-        shippingPhone
-      })
-      createdOrders.push(order.toJSON())
-    }
-
-    res.status(201).json({ ok: true, order: createdOrders[0], orders: createdOrders })
-  } catch (err) {
-    res.status(500).json({ ok: false, message: err.message })
-  }
-})
-
-app.patch('/api/orders/:id/status', async (req, res) => {
-  try {
+app.patch(
+  '/api/orders/:id/status',
+  validate(orderStatusBodySchema),
+  asyncHandler(async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
-      { status: req.body.status },
+      { status: req.validatedBody.status },
       { new: true, runValidators: true }
     )
-    if (!order) return res.status(404).json({ message: 'Order not found' })
+    if (!order) return res.status(404).json({ ok: false, message: 'Order not found' })
     res.json(order)
-  } catch (err) {
-    res.status(400).json({ message: err.message })
-  }
-})
+  })
+)
 
 // Serve built Vue app if dist exists
 const distPath = path.join(__dirname, '..', 'dist')
 app.use(express.static(distPath))
+
+// Global Error Middleware
+app.use((err, req, res, next) => {
+  console.error('[Server Error]', err)
+  if (err.name === 'CastError') {
+    return res.status(400).json({ ok: false, message: 'รูปแบบ ID ไม่ถูกต้อง' })
+  }
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({ ok: false, message: err.message })
+  }
+  res.status(err.status || 500).json({
+    ok: false,
+    message: err.message || 'เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์'
+  })
+})
 
 async function start() {
   await mongoose.connect(MONGODB_URI)
