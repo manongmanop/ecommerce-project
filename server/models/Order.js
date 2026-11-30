@@ -1,0 +1,29 @@
+const mongoose = require('mongoose')
+
+const orderSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    price: { type: Number, required: true, min: 0 },
+    quantity: { type: Number, required: true, min: 1 },
+    totalPrice: { type: Number, required: true, min: 0 },
+    status: { type: String, default: 'pending' },
+    shippingName: { type: String, trim: true },
+    shippingAddress: { type: String, trim: true },
+    shippingPhone: { type: String, trim: true }
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      virtuals: true,
+      transform: (_, ret) => {
+        ret.id = ret._id.toString()
+        delete ret._id
+        delete ret.__v
+        return ret
+      }
+    }
+  }
+)
+
+module.exports = mongoose.model('Order', orderSchema)

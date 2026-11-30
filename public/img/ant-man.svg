@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect width="320" height="220" rx="16" fill="#27272a"/>
+  <ellipse cx="160" cy="115" rx="54" ry="70" fill="#71717a" stroke="#e4e4e7" stroke-width="4"/>
+  <rect x="122" y="88" width="76" height="26" rx="10" fill="#dc2626"/>
+  <circle cx="144" cy="101" r="7" fill="#fecaca"/>
+  <circle cx="176" cy="101" r="7" fill="#fecaca"/>
+  <rect x="142" y="135" width="36" height="26" rx="6" fill="#3f3f46" stroke="#a1a1aa" stroke-width="3"/>
+  <text x="160" y="32" text-anchor="middle" fill="#f87171" font-family="sans-serif" font-size="16" font-weight="bold">ANT-MAN HELMET</text>
+</svg>
