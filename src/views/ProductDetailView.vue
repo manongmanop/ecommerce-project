@@ -1,11 +1,12 @@
 <template>
-  <div>
+  <div class="detail-page">
     <div class="back-row">
       <router-link to="/" class="btn btn-secondary">&larr; กลับไปหน้าร้านค้า</router-link>
     </div>
 
     <div v-if="!product" class="card not-found">
       <h2>ไม่พบสินค้าที่ต้องการ</h2>
+      <p class="muted">สินค้าอาจถูกลบหรือย้ายหมวดหมู่แล้ว</p>
       <router-link to="/" class="btn btn-primary">ดูสินค้าทั้งหมด</router-link>
     </div>
 
@@ -15,7 +16,7 @@
       </div>
 
       <div class="detail-info">
-        <span class="category-tag">{{ product.category }}</span>
+        <span class="category-tag">{{ product.category || 'ทั่วไป' }}</span>
         <h1>{{ product.name }}</h1>
         <p class="price">{{ formatCurrency(product.price) }}</p>
         <p class="stock" :class="{ 'out-of-stock': product.stock <= 0 }">
@@ -93,18 +94,23 @@ export default {
 
 <style scoped>
 .back-row {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .not-found {
   text-align: center;
-  padding: 40px;
+  padding: 48px 24px;
+}
+
+.muted {
+  color: #5E6863;
+  margin-bottom: 20px;
 }
 
 .detail-card {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
-  gap: 28px;
+  gap: 32px;
   align-items: start;
 }
 
@@ -115,50 +121,55 @@ export default {
 }
 
 .detail-image {
-  border-radius: 10px;
+  border-radius: 16px;
   overflow: hidden;
-  background: #0f172a;
+  background: #F2EDE4;
+  border: 1px solid #E6DFD3;
 }
 
 .detail-image img {
   width: 100%;
   display: block;
+  object-fit: cover;
 }
 
 .category-tag {
   display: inline-block;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #2563eb;
-  background: #eff6ff;
-  padding: 4px 10px;
+  color: #2B4D3F;
+  background: #EAF1ED;
+  padding: 4px 12px;
   border-radius: 999px;
 }
 
 .detail-info h1 {
-  margin: 10px 0 8px;
+  margin: 12px 0 8px;
+  color: #1E2421;
+  font-size: 1.75rem;
 }
 
 .price {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 700;
-  color: #2563eb;
+  color: #3D6B58;
   margin: 0 0 8px;
 }
 
 .stock {
   font-weight: 600;
-  color: #16a34a;
-  margin: 0 0 16px;
+  font-size: 0.92rem;
+  color: #2B4D3F;
+  margin: 0 0 18px;
 }
 
 .out-of-stock {
-  color: #dc2626;
+  color: #C86D51;
 }
 
 .description {
-  color: #4b5563;
-  line-height: 1.6;
+  color: #5E6863;
+  line-height: 1.7;
   margin-bottom: 24px;
 }
 
@@ -174,19 +185,32 @@ export default {
   align-items: center;
   gap: 8px;
   font-weight: 600;
+  color: #1E2421;
 }
 
 .qty-input {
-  width: 72px;
-  padding: 8px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  width: 76px;
+  padding: 9px 12px;
+  border: 1px solid #E2DAD0;
+  background-color: #FAF8F5;
+  border-radius: 12px;
   font-size: 1rem;
+  color: #1E2421;
+}
+
+.qty-input:focus {
+  outline: none;
+  border-color: #3D6B58;
+  background-color: #FFFFFF;
 }
 
 .added-notice {
-  margin-top: 14px;
-  color: #15803d;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: #EAF1ED;
+  color: #2B4D3F;
   font-weight: 600;
+  font-size: 0.92rem;
 }
 </style>

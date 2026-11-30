@@ -5,6 +5,9 @@ const objectIdRegex = /^[a-fA-F0-9]{24}$/
 const productBodySchema = z.object({
   name: z.string().trim().min(1, 'กรุณาระบุชื่อสินค้า'),
   category: z.string().trim().optional().default('ทั่วไป'),
+  petType: z.string().trim().optional().default(''),
+  ageStage: z.string().trim().optional().default(''),
+  formula: z.string().trim().optional().default(''),
   price: z.coerce.number().min(0, 'ราคาต้องไม่ติดลบ'),
   stock: z.coerce.number().int('สต็อกต้องเป็นจำนวนเต็ม').min(0, 'สต็อกต้องไม่ติดลบ'),
   image: z.string().trim().optional().default('/img/arc-reactor.svg'),

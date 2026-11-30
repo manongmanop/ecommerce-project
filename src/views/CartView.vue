@@ -1,6 +1,9 @@
 <template>
-  <div>
-    <h1>ตะกร้าสินค้า</h1>
+  <div class="cart-page">
+    <div class="page-head">
+      <h1>ตะกร้าสินค้า</h1>
+      <p class="page-sub">ตรวจสอบรายการอาหารและของใช้สำหรับลูกรักก่อนยืนยันคำสั่งซื้อ</p>
+    </div>
 
     <div v-if="cart.length === 0" class="card empty-cart">
       <p>ยังไม่มีสินค้าในตะกร้า</p>
@@ -10,7 +13,7 @@
     <div v-else class="cart-layout">
       <div class="card cart-items">
         <div v-for="item in cart" :key="item.productId" class="cart-row">
-          <img :src="item.image" :alt="item.name" class="thumb">
+          <img :src="item.image" :alt="item.name" class="thumb" @error="onImageError">
           <div class="item-info">
             <router-link :to="{ name: 'product-detail', params: { id: item.productId } }" class="item-name">
               {{ item.name }}
@@ -34,7 +37,7 @@
         <h2>สรุปคำสั่งซื้อ</h2>
         <div class="summary-line">
           <span>ยอดรวมสินค้า</span>
-          <strong>{{ formatCurrency(cartTotal) }}</strong>
+          <strong class="summary-total">{{ formatCurrency(cartTotal) }}</strong>
         </div>
 
         <hr class="divider">
@@ -103,6 +106,12 @@ export default {
   },
   methods: {
     formatCurrency,
+    onImageError(e) {
+      if (!e.target.dataset.fallback) {
+        e.target.dataset.fallback = '1'
+        e.target.src = '/img/arc-reactor.svg'
+      }
+    },
     changeQty(productId, qty) {
       updateCartQuantity(productId, qty)
     },
@@ -127,9 +136,25 @@ export default {
 </script>
 
 <style scoped>
+.page-head {
+  margin-bottom: 20px;
+}
+
+.page-head h1 {
+  margin: 0 0 6px;
+  color: #1E2421;
+}
+
+.page-sub {
+  margin: 0;
+  color: #5E6863;
+  font-size: 0.95rem;
+}
+
 .empty-cart {
   text-align: center;
-  padding: 40px;
+  padding: 48px 24px;
+  color: #5E6863;
 }
 
 .cart-layout {
@@ -149,8 +174,8 @@ export default {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 14px 0;
+  border-bottom: 1px solid #E6DFD3;
   flex-wrap: wrap;
 }
 
@@ -159,11 +184,12 @@ export default {
 }
 
 .thumb {
-  width: 72px;
-  height: 52px;
+  width: 76px;
+  height: 56px;
   object-fit: cover;
-  border-radius: 6px;
-  background: #0f172a;
+  border-radius: 10px;
+  background: #F2EDE4;
+  border: 1px solid #E6DFD3;
 }
 
 .item-info {
@@ -173,13 +199,18 @@ export default {
 
 .item-name {
   font-weight: 700;
-  color: #111827;
+  color: #1E2421;
   text-decoration: none;
 }
 
+.item-name:hover {
+  color: #3D6B58;
+}
+
 .item-price {
-  color: #6b7280;
+  color: #5E6863;
   font-size: 0.9rem;
+  margin-top: 2px;
 }
 
 .item-qty {
@@ -196,26 +227,45 @@ export default {
 
 .item-subtotal {
   font-weight: 700;
+  color: #2B4D3F;
   min-width: 90px;
   text-align: right;
 }
 
 .btn-sm {
-  padding: 4px 10px;
+  padding: 5px 11px;
   font-size: 0.85rem;
+}
+
+.checkout-box h2 {
+  margin: 0 0 14px;
+  color: #1E2421;
+  font-size: 1.25rem;
 }
 
 .summary-line {
   display: flex;
   justify-content: space-between;
-  font-size: 1.1rem;
+  align-items: center;
+  font-size: 1.05rem;
   margin-bottom: 12px;
+}
+
+.summary-total {
+  color: #3D6B58;
+  font-size: 1.2rem;
 }
 
 .divider {
   border: none;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid #E6DFD3;
   margin: 16px 0;
+}
+
+.login-prompt p {
+  color: #5E6863;
+  margin: 0 0 12px;
+  font-size: 0.94rem;
 }
 
 .checkout-form {
@@ -227,22 +277,32 @@ export default {
 .checkout-form h3 {
   margin: 0;
   font-size: 1rem;
+  color: #2B4D3F;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   font-size: 0.9rem;
   font-weight: 600;
+  color: #1E2421;
 }
 
 .input-control {
-  padding: 8px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  padding: 10px 12px;
+  border: 1px solid #E2DAD0;
+  background-color: #FAF8F5;
+  border-radius: 12px;
   font-size: 0.95rem;
+  color: #1E2421;
   font-family: inherit;
+}
+
+.input-control:focus {
+  outline: none;
+  border-color: #3D6B58;
+  background-color: #FFFFFF;
 }
 
 .full-width {
@@ -250,7 +310,11 @@ export default {
 }
 
 .error-text {
-  color: #dc2626;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: #FDF2EE;
+  border: 1px solid #F3C5B6;
+  color: #A8492E;
   margin: 0;
   font-size: 0.9rem;
 }

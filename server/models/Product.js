@@ -4,6 +4,9 @@ const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     category: { type: String, default: 'ทั่วไป', trim: true },
+    petType: { type: String, default: '', trim: true },
+    ageStage: { type: String, default: '', trim: true },
+    formula: { type: String, default: '', trim: true },
     price: { type: Number, required: true, min: 0 },
     stock: { type: Number, required: true, min: 0, default: 0 },
     image: { type: String, default: '/img/arc-reactor.svg', trim: true },

@@ -213,8 +213,9 @@ app.post(
   validate(loginBodySchema),
   asyncHandler(async (req, res) => {
     const { username, password } = req.validatedBody
+    const identifierRegex = new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
     const user = await User.findOne({
-      username: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
+      $or: [{ username: identifierRegex }, { email: identifierRegex }]
     })
 
     const isValid =

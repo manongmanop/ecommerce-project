@@ -1,0 +1,142 @@
+.auth-form-header {
+  margin-bottom: 20px;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1E2421;
+}
+
+.auth-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #5E6863;
+  line-height: 1.5;
+}
+
+.auth-alert {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: #FDF2EE;
+  border: 1px solid #F3C5B6;
+  color: #A8492E;
+  font-size: 14px;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1E2421;
+}
+
+.auth-input-wrap {
+  position: relative;
+}
+
+.auth-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background-color: #FAF8F5;
+  border: 1px solid #E2DAD0;
+  font-size: 14px;
+  color: #1E2421;
+  font-family: inherit;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-input--password {
+  padding-right: 64px;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: #3D6B58;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(61, 107, 88, 0.14);
+}
+
+.auth-toggle-pw {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5E6863;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.auth-toggle-pw:hover {
+  color: #1E2421;
+}
+
+.auth-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3D6B58, #2B4D3F);
+  color: #FFFFFF;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(61, 107, 88, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  margin-top: 4px;
+}
+
+.auth-btn--accent {
+  background: linear-gradient(135deg, #C86D51, #A8492E);
+  box-shadow: 0 6px 16px rgba(200, 109, 81, 0.24);
+}
+
+.auth-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(43, 77, 63, 0.3);
+}
+
+.auth-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.auth-footer {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #5E6863;
+}
+
+.auth-link {
+  color: #3D6B58;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+}
