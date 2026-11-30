@@ -5,19 +5,22 @@
       <router-view />
     </main>
     <footer class="app-footer">
-      <p>HeroShop &copy; {{ new Date().getFullYear() }} — Superhero Collectibles Workshop</p>
+      <p>Paws &amp; Table &copy; {{ new Date().getFullYear() }} — Holistic Pet Nutrition</p>
     </footer>
+    <CartDrawer />
   </div>
 </template>
 
 <script>
 import ToolbarShop from './views/ToolbarShop.vue'
+import CartDrawer from './components/CartDrawer.vue'
 import { initStore } from './store/shopStore'
 
 export default {
   name: 'App',
   components: {
-    ToolbarShop
+    ToolbarShop,
+    CartDrawer
   },
   created() {
     initStore()
@@ -32,9 +35,9 @@ export default {
 
 body {
   margin: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f4f6f9;
-  color: #1f2937;
+  font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #FAF8F5;
+  color: #1E2421;
 }
 
 #app {
@@ -48,15 +51,20 @@ body {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 28px 16px;
 }
 
 .app-footer {
-  background-color: #111827;
-  color: #9ca3af;
+  background-color: #2B4D3F;
+  color: #D7E2DC;
   text-align: center;
-  padding: 16px;
+  padding: 18px 16px;
   font-size: 0.9rem;
+  border-top: 1px solid #244034;
+}
+
+.app-footer p {
+  margin: 0;
 }
 
 .btn {
@@ -64,61 +72,64 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.95rem;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.92rem;
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
   text-decoration: none;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .btn-primary {
-  background-color: #2563eb;
-  color: #ffffff;
+  background-color: #3D6B58;
+  color: #FFFFFF;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #1d4ed8;
+  background-color: #2B4D3F;
 }
 
 .btn-secondary {
-  background-color: #e5e7eb;
-  color: #1f2937;
+  background-color: #F2EDE4;
+  border-color: #E6DFD3;
+  color: #1E2421;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #d1d5db;
+  background-color: #E8E0D2;
 }
 
 .btn-danger {
-  background-color: #dc2626;
-  color: #ffffff;
+  background-color: #C86D51;
+  color: #FFFFFF;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #b91c1c;
+  background-color: #A8492E;
 }
 
 .btn-success {
-  background-color: #16a34a;
-  color: #ffffff;
+  background-color: #2B4D3F;
+  color: #FFFFFF;
 }
 
 .btn-success:hover:not(:disabled) {
-  background-color: #15803d;
+  background-color: #203A2F;
 }
 
 .card {
-  background: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  padding: 20px;
+  background: #FFFFFF;
+  border: 1px solid #E6DFD3;
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(30, 36, 33, 0.05);
+  padding: 24px;
 }
 </style>

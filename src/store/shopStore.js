@@ -40,8 +40,18 @@ export const store = Vue.observable({
   currentUser: loadJson(STORAGE_KEYS.CURRENT_USER, null),
   orders: [],
   loadingProducts: false,
-  apiError: ''
+  apiError: '',
+  isCartDrawerOpen: false,
+  searchQuery: ''
 })
+
+export function openCartDrawer() {
+  store.isCartDrawerOpen = true
+}
+
+export function closeCartDrawer() {
+  store.isCartDrawerOpen = false
+}
 
 export async function fetchProducts() {
   store.loadingProducts = true
@@ -90,39 +100,85 @@ export function getCartTotal() {
   return store.cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
 }
 
-export function addToCart(product, quantity = 1) {
-  const qty = Math.max(1, Number(quantity) || 1)
-  const existing = store.cart.find(item => item.productId === product.id)
+function getPackInfo(product, packLabel) {
+  const packs = Array.isArray(product && product.packs) ? product.packs : []
+  if (packs.length > 0) {
+    const matched = packLabel ? packs.find(p => p.label === packLabel) : packs[0]
+    if (matched) return matched
+  }
+  return {
+    label: packLabel || '',
+    price: Number(product && product.price) || 0,
+    stock: Number(product && product.stock) || 0
+  }
+}
+
+export function addToCart(productOrPayload, quantity = 1) {
+  let product = null
+  let packLabel = ''
+  let isSub = false
+  let qty = 1
+
+  if (productOrPayload && productOrPayload.productId && !productOrPayload.name) {
+    product = store.products.find(p => String(p.id) === String(productOrPayload.productId))
+    packLabel = productOrPayload.packLabel || ''
+    isSub = Boolean(productOrPayload.isSub)
+    qty = Math.max(1, Number(productOrPayload.qty || productOrPayload.quantity) || 1)
+  } else {
+    product = productOrPayload
+    qty = Math.max(1, Number(quantity) || 1)
+    if (product && Array.isArray(product.packs) && product.packs.length > 0) {
+      packLabel = product.packs[0].label
+    }
+  }
+
+  if (!product) return
+
+  const pack = getPackInfo(product, packLabel)
+  const unitPrice = isSub ? Math.round(pack.price * 0.9) : pack.price
+  const effectivePackLabel = pack.label || ''
+  const cartKey = `${product.id}::${effectivePackLabel}::${isSub ? 1 : 0}`
+
+  const existing = store.cart.find(item => (item.cartKey || item.productId) === cartKey)
   if (existing) {
-    const maxQty = product.stock > 0 ? product.stock : existing.quantity + qty
+    const maxQty = pack.stock > 0 ? pack.stock : existing.quantity + qty
     existing.quantity = Math.min(existing.quantity + qty, maxQty)
   } else {
     store.cart.push({
+      cartKey,
       productId: product.id,
       name: product.name,
-      price: product.price,
+      packLabel: effectivePackLabel,
+      isSub,
+      basePrice: pack.price,
+      price: unitPrice,
       image: product.image,
-      quantity: Math.min(qty, product.stock || qty)
+      quantity: Math.min(qty, pack.stock || qty)
     })
   }
   saveJson(STORAGE_KEYS.CART, store.cart)
 }
 
-export function updateCartQuantity(productId, quantity) {
-  const item = store.cart.find(i => i.productId === productId)
+export function updateCartQuantity(keyOrProductId, quantity) {
+  const item = store.cart.find(
+    i => i.cartKey === keyOrProductId || i.productId === keyOrProductId
+  )
   if (!item) return
   const qty = Number(quantity)
   if (qty <= 0) {
-    removeFromCart(productId)
+    removeFromCart(keyOrProductId)
     return
   }
-  const product = store.products.find(p => p.id === productId)
-  item.quantity = product && product.stock > 0 ? Math.min(qty, product.stock) : qty
+  const product = store.products.find(p => p.id === item.productId)
+  const pack = getPackInfo(product, item.packLabel)
+  item.quantity = product && pack.stock > 0 ? Math.min(qty, pack.stock) : qty
   saveJson(STORAGE_KEYS.CART, store.cart)
 }
 
-export function removeFromCart(productId) {
-  const idx = store.cart.findIndex(i => i.productId === productId)
+export function removeFromCart(keyOrProductId) {
+  const idx = store.cart.findIndex(
+    i => i.cartKey === keyOrProductId || i.productId === keyOrProductId
+  )
   if (idx !== -1) {
     store.cart.splice(idx, 1)
     saveJson(STORAGE_KEYS.CART, store.cart)
@@ -190,6 +246,8 @@ export async function placeOrder({ shippingName, shippingAddress, shippingPhone 
         items: store.cart.map(i => ({
           productId: i.productId,
           name: i.name,
+          packLabel: i.packLabel || '',
+          isSub: Boolean(i.isSub),
           quantity: i.quantity
         }))
       })

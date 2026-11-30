@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2ede4"/>
+      <stop offset="100%" stop-color="#e5dccb"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c86d51"/>
+      <stop offset="100%" stop-color="#a8492e"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="280" fill="url(#bg)"/>
+  <circle cx="390" cy="60" r="46" fill="#3d6b58" opacity="0.12"/>
+  <circle cx="85" cy="210" r="60" fill="#c86d51" opacity="0.12"/>
+
+  <!-- Floor -->
+  <rect x="0" y="218" width="480" height="62" fill="#dfd5c5"/>
+
+  <!-- Dog (left) -->
+  <ellipse cx="165" cy="182" rx="46" ry="52" fill="#d99b66"/>
+  <circle cx="165" cy="116" r="40" fill="#e5af7d"/>
+  <ellipse cx="132" cy="112" rx="14" ry="26" transform="rotate(-15 132 112)" fill="#b87844"/>
+  <ellipse cx="198" cy="112" rx="14" ry="26" transform="rotate(15 198 112)" fill="#b87844"/>
+  <circle cx="151" cy="110" r="4.5" fill="#1e2421"/>
+  <circle cx="179" cy="110" r="4.5" fill="#1e2421"/>
+  <ellipse cx="165" cy="123" rx="7" ry="5" fill="#1e2421"/>
+  <path d="M157 132 Q165 140 173 132" fill="none" stroke="#1e2421" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="142" y="146" width="46" height="9" rx="4.5" fill="#3d6b58"/>
+
+  <!-- Cat (right) -->
+  <ellipse cx="322" cy="192" rx="34" ry="40" fill="#f7f4ee"/>
+  <polygon points="295,120 304,92 318,112" fill="#e8dfd1"/>
+  <polygon points="349,120 340,92 326,112" fill="#e8dfd1"/>
+  <circle cx="322" cy="134" r="30" fill="#faf8f5"/>
+  <circle cx="311" cy="130" r="3.8" fill="#1e2421"/>
+  <circle cx="333" cy="130" r="3.8" fill="#1e2421"/>
+  <polygon points="322,137 318,142 326,142" fill="#c86d51"/>
+  <rect x="304" y="156" width="36" height="7" rx="3.5" fill="#c86d51"/>
+
+  <!-- Food Bowl -->
+  <ellipse cx="242" cy="212" rx="44" ry="12" fill="#3d6b58"/>
+  <path d="M198 212 L208 242 Q242 252 276 242 L286 212 Z" fill="url(#bowl)"/>
+  <circle cx="230" cy="209" r="6" fill="#8b5a2b"/>
+  <circle cx="244" cy="207" r="6" fill="#6b4423"/>
+  <circle cx="255" cy="210" r="6" fill="#8b5a2b"/>
+  <circle cx="238" cy="213" r="5" fill="#a06935"/>
+
+  <!-- Caption Pill -->
+  <rect x="16" y="16" width="164" height="30" rx="15" fill="#2b4d3f" opacity="0.9"/>
+  <text x="98" y="35" text-anchor="middle" fill="#faf8f5" font-family="sans-serif" font-size="12" font-weight="600">Paws Club Member</text>
+</svg>
