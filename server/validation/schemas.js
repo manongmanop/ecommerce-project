@@ -14,8 +14,8 @@ const productBodySchema = z.object({
   petType: z.string().trim().optional().default(''),
   ageStage: z.string().trim().optional().default(''),
   formula: z.string().trim().optional().default(''),
-  price: z.coerce.number().min(0, 'ราคาต้องไม่ติดลบ'),
-  stock: z.coerce.number().int('สต็อกต้องเป็นจำนวนเต็ม').min(0, 'สต็อกต้องไม่ติดลบ'),
+  price: z.coerce.number().min(0, 'ราคาต้องไม่ติดลบ').optional().default(0),
+  stock: z.coerce.number().int('สต็อกต้องเป็นจำนวนเต็ม').min(0, 'สต็อกต้องไม่ติดลบ').optional().default(0),
   packs: z.array(packItemSchema).optional().default([]),
   nutrition: z
     .object({
@@ -26,7 +26,19 @@ const productBodySchema = z.object({
     })
     .optional(),
   image: z.string().trim().optional().default('/img/arc-reactor.svg'),
-  description: z.string().trim().optional().default('')
+  description: z.string().trim().optional().default(''),
+  isActive: z.boolean().optional().default(true)
+})
+
+const productStatusBodySchema = z.object({
+  isActive: z.boolean({ required_error: 'กรุณาระบุสถานะการขาย' })
+})
+
+const productStockBodySchema = z.object({
+  stock: z.coerce.number().int('สต็อกต้องเป็นจำนวนเต็ม').min(0, 'สต็อกต้องไม่ติดลบ').optional(),
+  delta: z.coerce.number().int('จำนวนที่ปรับต้องเป็นจำนวนเต็ม').optional(),
+  packLabel: z.string().trim().optional(),
+  packs: z.array(packItemSchema).optional()
 })
 
 const loginBodySchema = z.object({
@@ -61,10 +73,22 @@ const createOrderBodySchema = z.object({
 })
 
 const orderStatusBodySchema = z.object({
-  status: z.enum(['pending', 'shipped', 'completed', 'cancelled'], {
+  status: z.enum(['pending', 'paid', 'shipped', 'completed', 'cancelled'], {
     errorMap: () => ({ message: 'สถานะคำสั่งซื้อไม่ถูกต้อง' })
-  })
+  }),
+  paymentVerified: z.boolean().optional(),
+  trackingNumber: z.string().trim().optional(),
+  shippingCarrier: z.string().trim().optional()
 })
+
+const userApprovalBodySchema = z
+  .object({
+    isApproved: z.boolean().optional(),
+    isApprove: z.boolean().optional()
+  })
+  .refine(data => typeof data.isApproved === 'boolean' || typeof data.isApprove === 'boolean', {
+    message: 'กรุณาระบุสถานะการอนุมัติ (isApproved)'
+  })
 
 function validate(schema) {
   return (req, res, next) => {
@@ -84,9 +108,12 @@ function validate(schema) {
 
 module.exports = {
   productBodySchema,
+  productStatusBodySchema,
+  productStockBodySchema,
   loginBodySchema,
   registerBodySchema,
   createOrderBodySchema,
   orderStatusBodySchema,
+  userApprovalBodySchema,
   validate
 }

@@ -1,8 +1,36 @@
 import Vue from 'vue'
+import { MOCK_PRODUCTS } from '../data/mockProducts'
 
 const STORAGE_KEYS = {
   CART: 'heroshop_cart_v1',
   CURRENT_USER: 'heroshop_current_user_v1'
+}
+
+function normalizeProduct(p) {
+  const firstPack = Array.isArray(p.packs) && p.packs.length > 0 ? p.packs[0] : null
+  const packs = Array.isArray(p.packs) ? p.packs.map(pk => ({ ...pk })) : []
+  const totalPackStock = packs.reduce((sum, pk) => sum + Number(pk.stock || 0), 0)
+  return {
+    ...p,
+    category: p.categoryLabel || p.category || 'ทั่วไป',
+    rawCategory: p.category || '',
+    petType: p.petType || (p.category === 'dog' || p.category === 'cat' ? p.category : ''),
+    ageStage: p.ageStage || p.age || '',
+    ageLabel: p.ageLabel || '',
+    formula: p.formula || '',
+    description: p.description || p.shortDesc || '',
+    packs,
+    nutrition: {
+      protein: '28%',
+      fat: '14%',
+      fiber: '4%',
+      moisture: '10%',
+      ...(p.nutrition || {})
+    },
+    isActive: p.isActive !== false,
+    price: p.price != null ? p.price : (firstPack ? firstPack.price : 0),
+    stock: packs.length > 0 ? totalPackStock : (p.stock != null ? p.stock : (firstPack ? firstPack.stock : 0))
+  }
 }
 
 function loadJson(key, fallback) {
@@ -35,7 +63,10 @@ async function apiRequest(url, options = {}) {
 }
 
 export const store = Vue.observable({
-  products: [],
+  products: MOCK_PRODUCTS.map(normalizeProduct),
+  adminProducts: [],
+  adminOrders: [],
+  adminUsers: [],
   cart: loadJson(STORAGE_KEYS.CART, []),
   currentUser: loadJson(STORAGE_KEYS.CURRENT_USER, null),
   orders: [],
@@ -57,9 +88,16 @@ export async function fetchProducts() {
   store.loadingProducts = true
   store.apiError = ''
   try {
-    store.products = await apiRequest('/api/products')
+    const remote = await apiRequest('/api/products')
+    if (Array.isArray(remote) && remote.some(p => Array.isArray(p.packs) && p.packs.length > 0)) {
+      store.products = remote.map(normalizeProduct)
+    } else if (store.products.length === 0) {
+      store.products = MOCK_PRODUCTS.map(normalizeProduct)
+    }
   } catch (err) {
-    store.apiError = err.message
+    if (store.products.length === 0) {
+      store.products = MOCK_PRODUCTS.map(normalizeProduct)
+    }
   } finally {
     store.loadingProducts = false
   }
@@ -261,24 +299,73 @@ export async function placeOrder({ shippingName, shippingAddress, shippingPhone 
   }
 }
 
+export async function fetchAdminProducts() {
+  try {
+    const remote = await apiRequest('/api/admin/products')
+    if (Array.isArray(remote)) {
+      store.adminProducts = remote.map(normalizeProduct)
+    }
+  } catch (err) {
+    store.apiError = err.message
+    if (store.adminProducts.length === 0) {
+      store.adminProducts = [...store.products]
+    }
+  }
+}
+
 export async function saveProduct(productData) {
   if (productData.id) {
-    await apiRequest(`/api/products/${productData.id}`, {
+    await apiRequest(`/api/admin/products/${productData.id}`, {
       method: 'PUT',
       body: JSON.stringify(productData)
     })
   } else {
-    await apiRequest('/api/products', {
+    await apiRequest('/api/admin/products', {
       method: 'POST',
       body: JSON.stringify(productData)
     })
   }
-  await fetchProducts()
+  await Promise.all([fetchAdminProducts(), fetchProducts()])
+}
+
+export async function toggleProductStatus(productId, isActive) {
+  await apiRequest(`/api/admin/products/${productId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isActive })
+  })
+  await Promise.all([fetchAdminProducts(), fetchProducts()])
+}
+
+export async function updateProductStock(productId, payload) {
+  await apiRequest(`/api/admin/products/${productId}/stock`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+  await Promise.all([fetchAdminProducts(), fetchProducts()])
 }
 
 export async function deleteProduct(productId) {
   await apiRequest(`/api/products/${productId}`, { method: 'DELETE' })
-  await fetchProducts()
+  await Promise.all([fetchAdminProducts(), fetchProducts()])
+}
+
+export async function fetchAdminOrders({ status = 'all', q = '' } = {}) {
+  const params = new URLSearchParams()
+  if (status && status !== 'all') params.set('status', status)
+  if (q && String(q).trim()) params.set('q', String(q).trim())
+  const query = params.toString() ? `?${params.toString()}` : ''
+  const data = await apiRequest(`/api/admin/orders${query}`)
+  store.adminOrders = Array.isArray(data) ? data : []
+  return store.adminOrders
+}
+
+export async function updateAdminOrderStatus(orderId, payload) {
+  const updated = await apiRequest(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload)
+  })
+  await Promise.all([fetchOrders(), fetchAdminProducts(), fetchProducts()])
+  return updated
 }
 
 export async function updateOrderStatus(orderId, status) {
@@ -287,4 +374,19 @@ export async function updateOrderStatus(orderId, status) {
     body: JSON.stringify({ status })
   })
   await fetchOrders()
+}
+
+export async function fetchAdminUsers() {
+  const data = await apiRequest('/api/admin/users')
+  store.adminUsers = Array.isArray(data) ? data : []
+  return store.adminUsers
+}
+
+export async function approveAdminUser(userId, isApproved) {
+  const data = await apiRequest(`/api/admin/users/${encodeURIComponent(userId)}/approve`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isApproved: Boolean(isApproved), isApprove: Boolean(isApproved) })
+  })
+  await fetchAdminUsers()
+  return data.user
 }

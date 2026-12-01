@@ -26,7 +26,8 @@ const productSchema = new mongoose.Schema(
       moisture: { type: String, default: '10%' }
     },
     image: { type: String, default: '/img/arc-reactor.svg', trim: true },
-    description: { type: String, default: '', trim: true }
+    description: { type: String, default: '', trim: true },
+    isActive: { type: Boolean, default: true }
   },
   {
     timestamps: true,
@@ -35,6 +36,7 @@ const productSchema = new mongoose.Schema(
       transform: (_, ret) => {
         ret.id = ret._id.toString()
         ret.category = ret.category || 'ทั่วไป'
+        ret.isActive = ret.isActive !== false
         delete ret._id
         delete ret.__v
         return ret

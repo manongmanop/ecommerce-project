@@ -39,7 +39,7 @@
         </div>
 
         <div class="visual-hero-card">
-          <img src="/img/paws-club-hero.svg" alt="Paws & Table Holistic Pet Nutrition" class="visual-hero-img" />
+          <img src="/img/login-hero.png" alt="Paws & Table Holistic Pet Nutrition" class="visual-hero-img" />
         </div>
       </section>
 
