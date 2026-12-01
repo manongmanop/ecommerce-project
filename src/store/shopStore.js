@@ -50,8 +50,11 @@ function saveJson(key, value) {
   }
 }
 
+const API_BASE = (process.env.VUE_APP_API_URL || '').replace(/\/$/, '')
+
 async function apiRequest(url, options = {}) {
-  const res = await fetch(url, {
+  const targetUrl = url.startsWith('/') ? `${API_BASE}${url}` : url
+  const res = await fetch(targetUrl, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options
   })
