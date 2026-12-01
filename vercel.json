@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!img/|images/|css/|js/|favicon\\.ico|robots\\.txt).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
